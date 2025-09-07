@@ -1,8 +1,10 @@
-use actix_web::{post, delete, get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, delete, get, post, web};
 use serde::Deserialize;
 
 use crate::redis_manager::RedisManager;
-use crate::types::{CancelOrderData, CreateOrderData, GetOpenOrdersData, MessageToEngine, Side as EngineSide};
+use crate::types::{
+    CancelOrderData, CreateOrderData, GetOpenOrdersData, MessageToEngine, Side as EngineSide,
+};
 
 #[derive(Deserialize)]
 pub struct Order {
@@ -12,7 +14,6 @@ pub struct Order {
     pub side: Side,
     pub user_id: String,
 }
-
 
 #[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -47,7 +48,7 @@ pub async fn create_order(payload: web::Json<Order>) -> impl Responder {
         price: order.price,
         quantity: order.quantity,
         side: engine_side,
-        user_id: order.user_id
+        user_id: order.user_id,
     });
 
     let res = {
@@ -90,7 +91,7 @@ pub async fn delete(payload: web::Json<CancelOrder>) -> impl Responder {
 pub async fn open_orders(query: web::Query<GetOpenOrdersQuery>) -> impl Responder {
     let msg = MessageToEngine::GetOpenOrders(GetOpenOrdersData {
         user_id: query.user_id.clone(),
-        market: query.market.clone()
+        market: query.market.clone(),
     });
 
     let res = {
@@ -103,6 +104,6 @@ pub async fn open_orders(query: web::Query<GetOpenOrdersQuery>) -> impl Responde
         Ok(response) => HttpResponse::Ok().json(response),
         Err(err) => HttpResponse::InternalServerError().json(serde_json::json!({
             "error": err.to_string()
-        }))
+        })),
     }
 }
